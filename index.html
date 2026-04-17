@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmos Pro | Global Edition</title>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --accent: #ffcc00;
+            --bg: #010103;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        canvas { position: fixed; inset: 0; z-index: -1; }
+
+        /* --- LOGIN --- */
+        #login-overlay { position: fixed; inset: 0; background: black; display: flex; justify-content: center; align-items: center; z-index: 10000; transition: 0.8s; }
+        .login-box { background: var(--glass); padding: 40px; border-radius: 30px; border: 1px solid var(--primary); text-align: center; backdrop-filter: blur(20px); width: 350px; }
+        .google-btn { background: white; color: #333; padding: 12px; width: 100%; border-radius: 50px; border: none; cursor: pointer; font-weight: bold; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* --- CONTENT --- */
+        #app-content { display: none; opacity: 0; transition: 1.5s; }
+        nav { padding: 20px 8%; display: flex; justify-content: space-between; background: rgba(0,0,0,0.9); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--primary); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section-title { color: var(--primary); margin: 40px 0 20px; text-align: center; font-size: 2.2rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .card { background: var(--glass); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; backdrop-filter: blur(10px); }
+        .card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2); }
+
+        /* Fixed ISS Tracker Wrapper */
+        .iss-container { position: relative; width: 100%; height: 400px; border-radius: 20px; overflow: hidden; border: 1px solid var(--primary); }
+        .iss-iframe { width: 100%; height: 100%; border: none; }
+
+        .btn-action { background: var(--primary); color: black; padding: 12px 25px; border-radius: 30px; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-action:hover { background: var(--accent); transform: scale(1.05); }
+
+        .calc-input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid var(--primary); background: rgba(255,255,255,0.05); color: white; font-size: 1rem; }
+
+        footer { text-align: center; padding: 60px; opacity: 0.5; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <canvas id="warp-bg"></canvas>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1 style="color: var(--primary); margin-bottom: 10px;">COSMOS PRO</h1>
+            <p>Accessing Satellite Data...</p>
+            <button class="google-btn" onclick="startApp()">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="18">
+                Sign in with Google
+            </button>
+        </div>
+    </div>
+
+    <div id="app-content">
+        <nav>
+            <div style="font-weight: bold; font-size: 1.6rem; color: var(--primary); letter-spacing: 1px;">COSMOS PRO</div>
+            <button onclick="location.reload()" style="background:none; border:none; color:#ff4444; cursor:pointer; font-weight:bold;">LOGOUT</button>
+        </nav>
+
+        <div class="container">
+            <h2 class="section-title">Live ISS Tracker</h2>
+            <div class="iss-container">
+                <iframe class="iss-iframe" src="https://isstracker.org/widget"></iframe>
+            </div>
+
+            <h2 class="section-title">Space Dashboard</h2>
+            <div class="card-grid">
+                
+                <div class="card">
+                    <h3 style="color: var(--accent);">Weight Calculator</h3>
+                    <p style="font-size: 0.9rem; margin: 10px 0;">മറ്റ് ഗ്രഹങ്ങളിൽ നിങ്ങളുടെ ഭാരം എത്രയാകും?</p>
+                    <input type="number" id="uWeight" class="calc-input" placeholder="ഭാരം (Kg)">
+                    <button class="btn-action" onclick="calcW()">കണക്കാക്കുക</button>
+                    <div id="wRes" style="margin-top: 15px; font-weight: bold; color: var(--primary);"></div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color: var(--accent);">Who is in Space?</h3>
+                    <p style="margin: 10px 0;">നിലവിൽ ബഹിരാകാശത്തുള്ളത് <b>10+</b> സഞ്ചാരികളാണ്. (ISS & Tiangong Station).</p>
+                    <button class="btn-action" onclick="alert('സഞ്ചാരികൾ: Oleg Kononenko, Nikolai Chub, Tracy Caldwell Dyson, and more!')">സഞ്ചാരികളെ കാണുക</button>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <h3>Daily Quiz</h3>
+                    <p id="qText" style="margin: 15px 0;">സൗരയൂഥത്തിലെ ഏറ്റവും ചൂടുള്ള ഗ്രഹം?</p>
+                    <button class="btn-action" style="margin:5px;" onclick="ans(true)">ശുക്രൻ (Venus)</button>
+                    <button class="btn-action" style="margin:5px;" onclick="ans(false)">ചൊവ്വ</button>
+                    <p id="qMsg" style="margin-top:10px;"></p>
+                </div>
+            </div>
+
+            <h2 class="section-title">Latest Space News</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Gaganyaan Update</h4>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">ഇന്ത്യയുടെ ഗഗൻയാൻ ദൗത്യം ഈ വർഷം നിർണ്ണായകമായ പരീക്ഷണങ്ങൾ പൂർത്തിയാക്കും.</p>
+                </div>
+                <div class="card">
+                    <h4>Starship Flight</h4>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">SpaceX തങ്ങളുടെ ഏറ്റവും വലിയ റോക്കറ്റായ സ്റ്റാർഷിപ്പിന്റെ അടുത്ത പരീക്ഷണ പറക്കലിന് തയ്യാറെടുക്കുന്നു.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 Cosmos Pro Malayalam | Built for Space Enthusiasts</p>
+        </footer>
+    </div>
+
+    <script>
+        function startApp() {
+            document.getElementById('login-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('app-content').style.display = 'block';
+                setTimeout(() => document.getElementById('app-content').style.opacity = '1', 50);
+            }, 800);
+        }
+
+        function calcW() {
+            const w = document.getElementById('uWeight').value;
+            if(!w) return;
+            document.getElementById('wRes').innerHTML = `ചൊവ്വയിൽ: ${(w*0.38).toFixed(1)}kg | വ്യാഴത്തിൽ: ${(w*2.34).toFixed(1)}kg`;
+        }
+
+        function ans(c) {
+            const m = document.getElementById('qMsg');
+            m.innerText = c ? "ശരിയാണ്! 🎉" : "തെറ്റാണ്! ❌";
+            m.style.color = c ? "#00ff00" : "#ff4444";
+        }
+
+        // Animated Background
+        const canvas = document.getElementById('warp-bg');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function init() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = []; for(let i=0; i<200; i++) stars.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, z: Math.random()*canvas.width});
+        }
+        function animate() {
+            ctx.fillStyle = "black"; ctx.fillRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "white";
+            stars.forEach(s => {
+                let x = (s.x - canvas.width/2)*(canvas.width/s.z) + canvas.width/2;
+                let y = (s.y - canvas.height/2)*(canvas.width/s.z) + canvas.height/2;
+                let size = (1 - s.z/canvas.width)*2.5;
+                ctx.beginPath(); ctx.arc(x,y,size,0,Math.PI*2); ctx.fill();
+                s.z -= 1.2; if(s.z <= 0) s.z = canvas.width;
+            });
+            requestAnimationFrame(animate);
+        }
+        window.onresize = init; init(); animate();
+    </script>
+</body>
+</html>
